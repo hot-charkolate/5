@@ -30,14 +30,9 @@ Choice 1: Pick one city in the data. Create a map showing the locations of the h
 
 library(tidyverse)
 
-# NB: The adjustment to `state` is made to correct one row that 
-#     mislabels Tulsa as being in AL, not OK
-
 homicides <- read_csv('data/homicide-data.csv',
                       locale = locale(encoding = 'latin1')) %>%
-  mutate(state = case_when(city == 'Tulsa' ~ 'OK',
-                           .default = state),
-         city_name = str_c(city, str_to_upper(state), sep = ', '))
+  filter(city == 'Durham')
 
 head(homicides)
 
@@ -55,19 +50,28 @@ nc_counties <- counties(state = c('NC'),
                         cb = TRUE, 
                         class = 'sf')
 
-x.min <- -79.2
-x.max <- -78.6
-y.min <- 35.7 
+x.min <- -79.1
+x.max <- -78.7
+y.min <- 35.8
 y.max <- 36.2
 
 ggplot() +
   geom_sf(data = nc_counties,
           aes(geometry = geometry),
-          col = 'white') +
-  xlim(x.min, x.max) +
-  ylim(y.min, y.max) +
-  theme_dark() +
-  labs(title = 'Homicides in Durham, North Carolina (2007-2017)')
+          fill = 'white',
+          color = 'black') +
+  geom_point(data = homicides,
+             aes(x = lon,
+                 y = lat,
+                 color = victim_race)) +
+  coord_sf(xlim = c(x.min, x.max), 
+           ylim = c(y.min, y.max),
+           expand = F) +
+  labs(title = 'Homicides in Durham, North Carolina (2007-2017)',
+       color = 'Victim\'s Race') +
+  theme(axis.ticks = element_blank(),
+        axis.title = element_blank(),
+        axis.text = element_blank())
 
 
 ```

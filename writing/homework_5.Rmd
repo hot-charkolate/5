@@ -16,15 +16,8 @@ options(tigris_use_cache = TRUE)
 
 ```
 
-Instructions:
 
-B.5 Homework #5
-Due date: Dec. 4 by midnight
-
-Select one of the following two figures to create for the homework:
-
-Choice 1: Pick one city in the data. Create a map showing the locations of the homicides in that city, using the sf framework discussed in class. Use tigris to download boundaries for some sub-city geography (e.g., tracts, block groups, county subdivisions) to show as a layer underneath the points showing homicides. Use different facets for solved versus unsolved homicides and different colors to show the three race groups with the highest number of homicides for that city (you may find the fct_lump function from forcats useful for this).
-
+### Preparing the data
 
 ```{r}
 
@@ -36,65 +29,100 @@ homicides.raw <- read_csv('data/homicide-data.csv',
 durham_homicides <- homicides.raw %>%
   filter(city == 'Durham') %>%
   mutate(victim_race = factor(victim_race,
-                              levels = c('Black', 'Hispanic', 'White', 'Other')))
+                              levels = c('Black', 'Hispanic', 'White', 'Other')),
+         outcome = case_when(grepl('Closed by arrest', disposition) ~ 'Solved',
+                             .default = 'Unsolved')) %>%
+  group_by(victim_race) %>%
+  mutate(total_by_race = n()) %>%
+  group_by(victim_race, outcome) %>%
+  mutate(count = n(),
+         outcome_percent_by_race = round(100*count/total_by_race, 1)) %>%
+  ungroup()
 
 head(durham_homicides)
+
+durham_summary <- durham_homicides %>%
+  summarise(.by = c(victim_race, outcome, outcome_percent_by_race)) %>%
+  arrange(victim_race) %>%
+  filter(outcome == 'Solved') %>%
+  mutate(label = paste0(victim_race, ' (', outcome_percent_by_race, '% solved)'))
+
+durham_summary
 
 
 ```
 
 
-# Plotting
+# Plotting the map
 
 ```{r}
 
 library(tigris)
 library(ggspatial)
 
-nc_counties <- counties(state = c('NC'), 
+nc_counties <- counties(state = 'NC', 
                         cb = TRUE, 
                         class = 'sf')
-durham_city <- core_based_statistical_areas() %>%
-  filter(grepl('Durham', 
-               NAME))
-durham_tracts <- tracts(state = c('NC'),
-                        county = c('Durham'),
-                        cb = FALSE)
-durham_divs <- county_subdivisions(state = c('NC'),
-                                   county = c('Durham'),
-                                   cb = FALSE)
 
-x.min <- -79.1
-x.max <- -78.7
-y.min <- 35.8
-y.max <- 36.2
+durham_blocks <- blocks(state = 'NC',
+                        county = 'Durham')
+
+water <- area_water(state = 'NC', 
+                    county = c('Durham', 'Orange', 'Chatham', 'Wake', 'Granville', 'Person'))
+
+x.min <- -79.04
+x.max <- -78.69
+y.min <- 35.86
+y.max <- 36.245
+
+outcome_labels <- durham_summary$label
 
 ggplot() +
   geom_sf(data = nc_counties,
           aes(geometry = geometry),
           fill = 'white',
           color = 'black') +
-  geom_sf(data = durham_divs,
+  geom_sf(data = durham_blocks,
           aes(geometry = geometry,
               fill = 'Durham County'),
-          color = 'black') +
+          color = '#DDDDDD') +
   scale_fill_manual(values = c('ivory')) +
+  geom_sf(data = water,
+          aes(geometry = geometry),
+          color = 'lightblue',
+          fill = 'lightblue') +
+  geom_sf(data = durham_blocks,
+          aes(geometry = geometry),
+          color = '#BBBBBB',
+          alpha = 0,
+          linewidth = 0.05) +
+  geom_sf(data = nc_counties,
+          aes(geometry = geometry),
+          color = 'black',
+          alpha = 0) +
   geom_point(data = durham_homicides,
              aes(x = lon,
                  y = lat,
-                 color = victim_race)) +
-  scale_color_manual(values = c('navy', 'forestgreen', 'maroon', 'gray')) +
+                 color = victim_race),
+             size = 1) +
+  scale_color_manual(values = c('navy', 'forestgreen', 'maroon', 'darkgray'),
+                     labels = outcome_labels) +
   coord_sf(xlim = c(x.min, x.max), 
            ylim = c(y.min, y.max),
            expand = F) +
-  annotation_scale(unit_category = 'imperial') +
+  facet_wrap(~ outcome) +
+  annotation_scale(unit_category = 'imperial',
+                   location = 'br') +
   labs(title = 'Homicides in Durham, North Carolina (2007-2017)',
        color = 'Victim\'s Race',
        fill = '') +
   theme(axis.ticks = element_blank(),
         axis.title = element_blank(),
         axis.text = element_blank(),
-        legend.key = element_blank())
+        legend.key = element_blank(),
+        panel.border = element_rect(color = 'black',
+                                    fill = NA,
+                                    linewidth = 0.5))
 
 ggsave('figures/durham_homicides_map.png')
 

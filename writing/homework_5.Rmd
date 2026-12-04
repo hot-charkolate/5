@@ -26,17 +26,6 @@ For this homework, you will continue using the dataset used for Homework #4. You
 B.5.1 Setting up a GitHub repository for this project
 Take the following steps to set up your GitHub repository for the homework (we will work on this as an in-course exercise):
 
-1. Set up a local (i.e., on your computer) R project with subdirectories for the data, writing (this is where you’ll put your Rmarkdown file and the output file), and figures.
-
-2. Download the Washington Post data and save it in an appropriate place in this R project directory.
-
-3. Initialize git for the R project and make your initial commit.
-
-4. Create an RMarkdown file for your homework answers in the appropriate subdirectory and save it. Commit this change with an appropriate commit message. (At this stage, you can look at your “History” in the git commit window to see the changes you’ve made so far.)
-
-5. Login to your GitHub account and create a new, blank repo with the same name as your R project. (If you have not already set up an SSH key to make it easier to push back and forth between your computer and GitHub, do so now.)
-
-6. On your computer, specify your GitHub repository as the remote for your project and do an initial push to send all the files to the GitHub repo. Look at your repository on GitHub to make sure it worked.
 
 7. Add a README.md file to the top level of your R project (on your local computer) using Markdown syntax and then commit the change locally and push to your GitHub repository.
 
@@ -59,7 +48,8 @@ library(scales)
 # NB: The adjustment to `state` is made to correct one row that 
 #     mislabels Tulsa as being in AL, not OK
 
-homicides <- read_csv('data/homicide-data.csv') %>%
+homicides <- read_csv('data/homicide-data.csv',
+                      locale = locale(encoding = 'latin1')) %>%
   mutate(state = case_when(city == 'Tulsa' ~ 'OK',
                            .default = state),
          city_name = str_c(city, str_to_upper(state), sep = ', '))

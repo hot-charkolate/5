@@ -30,13 +30,15 @@ Choice 1: Pick one city in the data. Create a map showing the locations of the h
 
 library(tidyverse)
 
-homicides <- read_csv('data/homicide-data.csv',
-                      locale = locale(encoding = 'latin1')) %>%
+homicides.raw <- read_csv('data/homicide-data.csv',
+                          locale = locale(encoding = 'latin1')) 
+
+durham_homicides <- homicides.raw %>%
   filter(city == 'Durham') %>%
   mutate(victim_race = factor(victim_race,
                               levels = c('Black', 'Hispanic', 'White', 'Other')))
 
-head(homicides)
+head(durham_homicides)
 
 
 ```
@@ -47,10 +49,14 @@ head(homicides)
 ```{r}
 
 library(tigris)
+library(ggspatial)
 
 nc_counties <- counties(state = c('NC'), 
                         cb = TRUE, 
                         class = 'sf')
+durham_city <- core_based_statistical_areas() %>%
+  filter(grepl('Durham', 
+               NAME))
 durham_tracts <- tracts(state = c('NC'),
                         county = c('Durham'),
                         cb = FALSE)
@@ -73,7 +79,7 @@ ggplot() +
               fill = 'Durham County'),
           color = 'black') +
   scale_fill_manual(values = c('ivory')) +
-  geom_point(data = homicides,
+  geom_point(data = durham_homicides,
              aes(x = lon,
                  y = lat,
                  color = victim_race)) +
@@ -81,6 +87,7 @@ ggplot() +
   coord_sf(xlim = c(x.min, x.max), 
            ylim = c(y.min, y.max),
            expand = F) +
+  annotation_scale(unit_category = 'imperial') +
   labs(title = 'Homicides in Durham, North Carolina (2007-2017)',
        color = 'Victim\'s Race',
        fill = '') +

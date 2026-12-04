@@ -19,6 +19,10 @@ options(tigris_use_cache = TRUE)
 
 ### Preparing the data
 
+In this code chunk, I read in the full *Washington Post* data set, and then I manipulate it to my own needs. 
+First, I filter out all cities that aren't Durham; then I refactor the `victim_race` column so `Other` can be at the end organizationally; then I categorize the cases into `Solved` and `Unsolved`; and finally I calculate the percentage of solved cases for each race.
+I also use the `summarise` function to create labels to be used in my map's legend later on.
+
 ```{r}
 
 library(tidyverse)
@@ -54,6 +58,8 @@ durham_summary
 
 
 # Plotting the map
+
+
 
 ```{r}
 

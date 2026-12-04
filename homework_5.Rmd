@@ -19,7 +19,7 @@ options(tigris_use_cache = TRUE)
 Instructions:
 
 B.5 Homework #5
-Due date: Nov. 30 by midnight
+Due date: Dec. 4 by midnight
 
 For this homework, you will continue using the dataset used for Homework #4. You will submit this project by sending me the link to a GitHub repository. For the write-up of this homework, you’ll need to write an RMarkdown document and render it to a pdf file within the R Project for the GitHub repository.
 

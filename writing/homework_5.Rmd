@@ -17,7 +17,7 @@ options(tigris_use_cache = TRUE)
 ```
 
 
-### Preparing the data
+# Preparing the data
 
 In this code chunk, I read in the full *Washington Post* data set, and then I manipulate it to my own needs. 
 First, I filter out all cities that aren't Durham; then I refactor the `victim_race` column so `Other` can be at the end organizationally; then I categorize the cases into `Solved` and `Unsolved`; and finally I calculate the percentage of solved cases for each race.
@@ -35,18 +35,18 @@ durham_homicides <- homicides.raw %>%
   mutate(victim_race = factor(victim_race,
                               levels = c('Black', 'Hispanic', 'White', 'Other')),
          outcome = case_when(grepl('Closed by arrest', disposition) ~ 'Solved',
-                             .default = 'Unsolved')) %>%
-  group_by(victim_race) %>%
-  mutate(total_by_race = n()) %>%
-  group_by(victim_race, outcome) %>%
-  mutate(count = n(),
-         outcome_percent_by_race = round(100*count/total_by_race, 1)) %>%
-  ungroup()
+                             .default = 'Unsolved'))
 
 head(durham_homicides)
 
 durham_summary <- durham_homicides %>%
-  summarise(.by = c(victim_race, outcome, outcome_percent_by_race)) %>%
+  group_by(victim_race) %>%
+  mutate(total_by_race = n()) %>%
+  group_by(victim_race, outcome) %>%
+  mutate(total_solved = n(),
+         outcome_percent_by_race = round(100*total_solved/total_by_race, 1)) %>%
+  ungroup() %>%
+  summarise(.by = c(victim_race, outcome, total_by_race, total_solved, outcome_percent_by_race)) %>%
   arrange(victim_race) %>%
   filter(outcome == 'Solved') %>%
   mutate(label = paste0(victim_race, ' (', outcome_percent_by_race, '% solved)'))
@@ -59,7 +59,19 @@ durham_summary
 
 # Plotting the map
 
+Now that I have the data I need, I can plot it on a map.
+First, I need to download some spatial data, including 1) county borders/shapes for Durham and surrounding counties, 2) borders/shapes of Durham's city blocks, and 3) shapes of water bodies in Durham and surrounding counties.
+Then I set the extent of the map based on the borders of Durham County. 
+Finally, I generate the plot, with the layers going in the following order from bottom to top:
 
+1. Counties with `white` fill;
+2. Blocks with `ivory` fill;
+3. Bodies of water (which cover up some borders);
+4. Blocks with no fill but with borders;
+5. Counties with no fill but with borders;
+6. Points denoting locations of homicides.
+
+I set the colors for the points, set the labels with percentages for the legend, set the extent of the map, split the figure into two maps with facets `Solved` and `Unsolved`, add a scale bar, and alter labels and thematic elements of the plot.
 
 ```{r}
 
@@ -134,3 +146,5 @@ ggsave('figures/durham_homicides_map.png')
 
 
 ```
+
+NB: The 100% solve rate for the `Other` category is simply because there was only one victim in that group.

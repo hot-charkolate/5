@@ -21,29 +21,14 @@ Instructions:
 B.5 Homework #5
 Due date: Dec. 4 by midnight
 
-For this homework, you will continue using the dataset used for Homework #4. You will submit this project by sending me the link to a GitHub repository. For the write-up of this homework, you’ll need to write an RMarkdown document and render it to a pdf file within the R Project for the GitHub repository.
-
-B.5.1 Setting up a GitHub repository for this project
-Take the following steps to set up your GitHub repository for the homework (we will work on this as an in-course exercise):
-
-
-7. Add a README.md file to the top level of your R project (on your local computer) using Markdown syntax and then commit the change locally and push to your GitHub repository.
-
-For the README.md file, you can create a text file in RStudio and save it as “README.md”. You can then write this file using Markdown syntax (like RMarkdown, but without any code chunks).
-
-As you work on your homework, make sure you commit regularly (with helpful commit messages). You should have at least 15 commit messages in your history for the repo by the time you turn in the homework.
-
 Select one of the following two figures to create for the homework:
 
 Choice 1: Pick one city in the data. Create a map showing the locations of the homicides in that city, using the sf framework discussed in class. Use tigris to download boundaries for some sub-city geography (e.g., tracts, block groups, county subdivisions) to show as a layer underneath the points showing homicides. Use different facets for solved versus unsolved homicides and different colors to show the three race groups with the highest number of homicides for that city (you may find the fct_lump function from forcats useful for this).
 
-Choice 2: Recreate the graph shown below. It shows monthly homicides in Baltimore, with a reference added for the date of the arrest of Freddie Gray and color used to show colder months (November through April) versus warmer months (May through October). There is a smooth line added to help show seasonal and long-term trends in this data.
 
 ```{r}
 
 library(tidyverse)
-library(broom)
-library(scales)
 
 # NB: The adjustment to `state` is made to correct one row that 
 #     mislabels Tulsa as being in AL, not OK
@@ -59,3 +44,30 @@ head(homicides)
 
 ```
 
+
+# Plotting
+
+```{r}
+
+library(tigris)
+
+nc_counties <- counties(state = c('NC'), 
+                        cb = TRUE, 
+                        class = 'sf')
+
+x.min <- -79.2
+x.max <- -78.6
+y.min <- 35.7 
+y.max <- 36.2
+
+ggplot() +
+  geom_sf(data = nc_counties,
+          aes(geometry = geometry),
+          col = 'white') +
+  xlim(x.min, x.max) +
+  ylim(y.min, y.max) +
+  theme_dark() +
+  labs(title = 'Homicides in Durham, North Carolina (2007-2017)')
+
+
+```

@@ -32,7 +32,9 @@ library(tidyverse)
 
 homicides <- read_csv('data/homicide-data.csv',
                       locale = locale(encoding = 'latin1')) %>%
-  filter(city == 'Durham')
+  filter(city == 'Durham') %>%
+  mutate(victim_race = factor(victim_race,
+                              levels = c('Black', 'Hispanic', 'White', 'Other')))
 
 head(homicides)
 
@@ -49,6 +51,12 @@ library(tigris)
 nc_counties <- counties(state = c('NC'), 
                         cb = TRUE, 
                         class = 'sf')
+durham_tracts <- tracts(state = c('NC'),
+                        county = c('Durham'),
+                        cb = FALSE)
+durham_divs <- county_subdivisions(state = c('NC'),
+                                   county = c('Durham'),
+                                   cb = FALSE)
 
 x.min <- -79.1
 x.max <- -78.7
@@ -60,18 +68,28 @@ ggplot() +
           aes(geometry = geometry),
           fill = 'white',
           color = 'black') +
+  geom_sf(data = durham_divs,
+          aes(geometry = geometry,
+              fill = 'Durham County'),
+          color = 'black') +
+  scale_fill_manual(values = c('ivory')) +
   geom_point(data = homicides,
              aes(x = lon,
                  y = lat,
                  color = victim_race)) +
+  scale_color_manual(values = c('navy', 'forestgreen', 'maroon', 'gray')) +
   coord_sf(xlim = c(x.min, x.max), 
            ylim = c(y.min, y.max),
            expand = F) +
   labs(title = 'Homicides in Durham, North Carolina (2007-2017)',
-       color = 'Victim\'s Race') +
+       color = 'Victim\'s Race',
+       fill = '') +
   theme(axis.ticks = element_blank(),
         axis.title = element_blank(),
-        axis.text = element_blank())
+        axis.text = element_blank(),
+        legend.key = element_blank())
+
+ggsave('figures/durham_homicides_map.png')
 
 
 ```
